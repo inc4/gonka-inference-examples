@@ -1,0 +1,95 @@
+What is the capital of France?
+How many planets are in the solar system?
+What is the square root of 144?
+Who wrote Romeo and Juliet?
+What is the speed of light in km/s?
+What is the largest ocean on Earth?
+What element has the symbol Au?
+How many sides does a hexagon have?
+What is the boiling point of water in Celsius?
+What year did World War II end?
+What is the chemical formula for water?
+Who painted the Mona Lisa?
+What is 17 multiplied by 13?
+What is the tallest mountain on Earth?
+How many bones are in the adult human body?
+What is the currency of Japan?
+Who invented the telephone?
+What is the largest planet in the solar system?
+What language is spoken in Brazil?
+How many continents are there on Earth?
+What is the smallest prime number?
+Who was the first person to walk on the Moon?
+What is the capital of Australia?
+In what year did the Berlin Wall fall?
+What is the hardest natural substance on Earth?
+How many hours are in a week?
+What is the atomic number of carbon?
+Who wrote '1984'?
+What is the longest river in the world?
+How many strings does a standard guitar have?
+If a train travels at 80 km/h and needs to cover 320 km, how long will the trip take?
+What is the sum of all angles in a triangle?
+What is 15% of 240?
+A rectangle has sides of 7 cm and 12 cm. What is its area?
+If x^2 = 81, what are the possible values of x?
+What is the next prime number after 29?
+Convert 0.375 to a fraction in its simplest form.
+What is the derivative of x^3 + 2x^2 - 5x + 1?
+A circle has a radius of 5. What is its circumference? Use π ≈ 3.14159.
+What is the binary representation of the decimal number 42?
+Explain the difference between mitosis and meiosis in simple terms.
+What causes a rainbow to form?
+Why does the sky appear blue during the day?
+What is the difference between a virus and a bacterium?
+How does photosynthesis work? Summarize in 2-3 sentences.
+What is the role of mitochondria in a cell?
+Why do objects fall at the same rate regardless of mass in a vacuum?
+What is the greenhouse effect and how does it relate to climate change?
+Explain what DNA is and what it does.
+What is the difference between kinetic and potential energy?
+What were the main causes of World War I?
+Who was Nikola Tesla and what did he invent?
+Briefly describe the significance of the Magna Carta.
+What was the Renaissance and when did it occur?
+What were the main achievements of the Roman Empire?
+Who was Cleopatra and what is she known for?
+What was the Cold War and why did it start?
+Describe the significance of the invention of the printing press.
+What were the main causes of the French Revolution?
+Who was Galileo Galilei and why is he important to science?
+What is the difference between a stack and a queue in computer science?
+Explain what recursion is with a simple example.
+What is the time complexity of binary search?
+What is the difference between TCP and UDP?
+Explain what a REST API is.
+What is the difference between compiled and interpreted programming languages?
+What does SQL stand for and what is it used for?
+Explain what version control (like Git) is and why it is useful.
+What is an operating system and what does it do?
+What is the difference between RAM and ROM?
+Explain the theory of evolution by natural selection. How does it work, and what evidence supports it?
+Describe the water cycle in detail, including evaporation, condensation, precipitation, and collection.
+What is quantum mechanics and how does it differ from classical physics? Explain the key principles.
+Walk me through how a computer processes and executes a simple program step by step.
+Explain how the immune system works. What happens when a virus enters the body?
+Describe the formation of stars and their life cycle from nebula to either white dwarf, neutron star, or black hole.
+Explain the causes, major events, and consequences of World War II.
+How does machine learning work? Describe supervised learning, unsupervised learning, and reinforcement learning.
+Explain blockchain technology. How does it work, and what are its main use cases and limitations?
+Describe the structure and function of the human brain. What are the main regions and what do they control?
+Write a short story (4-5 sentences) about a robot who discovers it has feelings for the first time.
+Describe an imaginary planet in another solar system. What is the environment like, and what kind of life might exist there?
+Imagine you are explaining the internet to someone from the year 1850. How would you describe it?
+Write a brief dialogue between Newton and Einstein about their different views of gravity.
+Describe the pros and cons of renewable energy sources compared to fossil fuels.
+If you could design the perfect city of the future, what would it look like? Describe at least 5 features.
+Explain what artificial intelligence is to a 10-year-old child using simple analogies.
+What would happen to life on Earth if the Moon suddenly disappeared? Describe at least 3 effects.
+Compare and contrast democracy and authoritarianism as systems of government.
+Describe how you would go about solving a complex software bug that you cannot reproduce consistently.
+What are the main differences between Python and Go as programming languages?
+How does GPS work?
+What is the difference between a recession and a depression in economics?
+Explain what a black hole is and how it forms.
+What is the Fibonacci sequence and where does it appear in nature?

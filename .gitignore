@@ -1,0 +1,28 @@
+# inferenced binaries
+inferenced
+inferenced-amd64.zip
+*.zip
+
+# Native libraries
+*.so
+*.so.*
+*.a
+*.wasm
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Temporary transaction files
+/tmp/unsigned*.json
+/tmp/signed*.json
+
+# Environment variables
+.env
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db

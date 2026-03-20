@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gonka Inference</title>
+    <style>
+        :root {
+            --sidebar-bg: #f9f9f9;
+            --main-bg: #ffffff;
+            --input-bg: #f4f4f4;
+            --hover: #efefef;
+            --border: #e5e5e5;
+            --text: #0d0d0d;
+            --muted: #8e8ea0;
+            --accent: #10a37f;
+            --accent-hover: #0e9070;
+            --user-msg-bg: #f4f4f4;
+            --error-bg: #fff0f0;
+            --error-text: #cc2222;
+            --radius-lg: 18px;
+            --radius-sm: 8px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; overflow: hidden; }
+
+        body {
+            font-family: 'Söhne', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--main-bg);
+            color: var(--text);
+            font-size: 15px;
+            display: flex;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 260px;
+            flex-shrink: 0;
+            background: var(--sidebar-bg);
+            display: flex;
+            flex-direction: column;
+            padding: 10px 8px;
+            gap: 4px;
+            overflow-y: auto;
+        }
+
+        .sidebar-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 6px 8px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .brand-dot {
+            width: 28px;
+            height: 28px;
+            background: var(--accent);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+            color: #fff;
+        }
+
+        .new-chat-btn {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            transition: background 0.15s, color 0.15s;
+        }
+        .new-chat-btn:hover { background: var(--hover); color: var(--text); }
+
+        /* Settings in sidebar */
+        .sidebar-section {
+            padding: 4px 4px 0;
+        }
+
+        .sidebar-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--muted);
+            padding: 8px 8px 5px;
+        }
+
+        .sidebar-field {
+            margin-bottom: 8px;
+            padding: 0 4px;
+        }
+
+        .sidebar-field label {
+            display: block;
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 3px;
+            padding-left: 2px;
+        }
+
+        .sidebar-field input,
+        .sidebar-field select {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid transparent;
+            color: var(--text);
+            border-radius: var(--radius-sm);
+            padding: 7px 10px;
+            font-size: 12px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .sidebar-field input:focus,
+        .sidebar-field select:focus {
+            border-color: var(--accent);
+        }
+
+        .sidebar-field input[type="password"] {
+            font-family: monospace;
+        }
+
+        .sidebar-field select option { background: #1e1e1e; }
+
+        .key-wrap {
+            position: relative;
+        }
+        .key-wrap input { padding-right: 32px; }
+        .key-eye {
+            position: absolute;
+            right: 9px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--muted);
+            font-size: 13px;
+            user-select: none;
+        }
+        .key-eye:hover { color: var(--text); }
+
+        .storage-row {
+            display: flex;
+            gap: 6px;
+            margin-top: 7px;
+        }
+        .storage-opt {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            font-size: 11px;
+            color: var(--muted);
+            cursor: pointer;
+            padding: 5px 6px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            user-select: none;
+            transition: border-color 0.15s, color 0.15s, background 0.15s;
+        }
+        .storage-opt input { accent-color: var(--accent); cursor: pointer; display: none; }
+        .storage-opt.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(16,163,127,0.08);
+        }
+        .key-clear {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+            padding: 5px 8px;
+            font-family: inherit;
+            transition: border-color 0.15s, color 0.15s;
+        }
+        .key-clear:hover { border-color: #f87171; color: #f87171; }
+
+        /* Keplr / wallet */
+        .wallet-btn {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            width: 100%;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+            text-align: left;
+            margin-bottom: 8px;
+        }
+        .wallet-btn:hover { background: var(--hover); border-color: var(--accent); }
+        .wallet-btn.connected {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .wallet-led {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--muted);
+            flex-shrink: 0;
+            transition: background 0.2s;
+        }
+        .wallet-led.on { background: var(--accent); }
+
+        .wallet-addr {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 12px;
+            font-family: monospace;
+        }
+
+        .sidebar-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 6px 4px;
+        }
+
+        /* ── Main ── */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ── Messages ── */
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0;
+        }
+
+        .messages-inner {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 32px 24px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        /* ── Empty state (ChatGPT-style) ── */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 50vh;
+            gap: 16px;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .empty-logo {
+            width: 56px;
+            height: 56px;
+            background: var(--accent);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin-bottom: 4px;
+        }
+
+        .empty-state h2 {
+            font-size: 26px;
+            font-weight: 600;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            color: var(--muted);
+            max-width: 340px;
+        }
+
+        .example-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 8px;
+            width: 100%;
+            max-width: 460px;
+        }
+
+        .example-card {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+            text-align: left;
+            color: var(--text);
+        }
+        .example-card:hover { background: #383838; border-color: var(--accent); }
+        .example-card .ex-title { font-weight: 500; margin-bottom: 3px; }
+        .example-card .ex-sub { font-size: 11px; color: var(--muted); }
+
+        /* ── Message rows ── */
+        .msg-row {
+            padding: 20px 0;
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .msg-row + .msg-row {
+            border-top: 1px solid var(--border);
+        }
+
+        /* User */
+        .msg-row.user {
+            flex-direction: row-reverse;
+            gap: 0;
+        }
+
+        .msg-row.user .msg-bubble {
+            background: var(--user-msg-bg);
+            border-radius: var(--radius-lg);
+            border-bottom-right-radius: 4px;
+            padding: 12px 18px;
+            max-width: 85%;
+            font-size: 15px;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* Assistant */
+        .msg-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .msg-row.assistant .msg-content {
+            flex: 1;
+            font-size: 15px;
+            line-height: 1.75;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .msg-row.assistant .msg-meta {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        /* Error */
+        .msg-row.error .msg-bubble {
+            background: var(--error-bg);
+            border: 1px solid #7f3535;
+            border-radius: var(--radius-sm);
+            padding: 14px 18px;
+            color: var(--error-text);
+            font-family: monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-width: 100%;
+        }
+
+        /* Typing */
+        .typing-dots {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            padding: 8px 0;
+        }
+        .typing-dots span {
+            width: 7px;
+            height: 7px;
+            background: var(--muted);
+            border-radius: 50%;
+            animation: dot 1.3s infinite ease-in-out;
+        }
+        .typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+        @keyframes dot {
+            0%, 80%, 100% { transform: scale(0.65); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ── Input area ── */
+        .input-area {
+            padding: 12px 24px 20px;
+            background: var(--main-bg);
+        }
+
+        .input-wrap {
+            max-width: 720px;
+            margin: 0 auto;
+            background: var(--input-bg);
+            border-radius: var(--radius-lg);
+            padding: 12px 14px 12px 18px;
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            border: 1px solid transparent;
+            transition: border-color 0.15s;
+        }
+        .input-wrap:focus-within { border-color: #aaa; }
+
+        #promptInput {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            resize: none;
+            min-height: 26px;
+            max-height: 200px;
+            line-height: 1.6;
+        }
+        #promptInput::placeholder { color: var(--muted); }
+
+        .send-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: var(--accent);
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.15s, opacity 0.15s;
+            font-size: 15px;
+        }
+        .send-btn:hover { background: var(--accent-hover); }
+        .send-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+        .input-footer {
+            max-width: 720px;
+            margin: 8px auto 0;
+            text-align: center;
+            font-size: 11px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .stat-pill {
+            background: var(--input-bg);
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: 11px;
+            color: var(--muted);
+            display: none;
+        }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--main-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-size: 13px;
+            z-index: 100;
+            animation: toast-in 0.2s ease;
+            white-space: nowrap;
+        }
+        .toast.error { border-color: #7f3535; color: var(--error-text); }
+        .toast.success { border-color: var(--accent); color: var(--accent); }
+        @keyframes toast-in {
+            from { transform: translateX(-50%) translateY(6px); opacity: 0; }
+            to   { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+
+        /* ── Chat top bar ── */
+        .chat-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 20px;
+            border-bottom: 1px solid #2a2a2a;
+            flex-shrink: 0;
+        }
+
+        .model-selector {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 8px;
+            transition: background 0.15s;
+        }
+        .model-selector:hover { background: var(--hover); }
+
+        .model-selector svg { color: var(--muted); transition: transform 0.2s; }
+        .model-selector.open svg { transform: rotate(180deg); }
+
+        .model-dropdown {
+            position: absolute;
+            top: 52px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--main-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 6px;
+            min-width: 340px;
+            z-index: 50;
+            display: none;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+        .model-dropdown.open { display: block; }
+
+        .model-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background 0.12s;
+            font-size: 13px;
+        }
+        .model-option:hover { background: var(--hover); }
+        .model-option.selected { background: var(--hover); }
+
+        .model-option-check {
+            width: 18px;
+            color: var(--accent);
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+
+        .model-option-name { font-weight: 500; flex: 1; }
+        .model-option-sub  { font-size: 11px; color: var(--muted); }
+
+        .model-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 4px 0;
+        }
+
+        /* ── Chat history ── */
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 4px 0;
+        }
+
+        .history-section-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+            padding: 10px 12px 4px;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text);
+            transition: background 0.12s;
+            user-select: none;
+            position: relative;
+        }
+        .history-item:hover { background: var(--hover); }
+        .history-item.active { background: var(--hover); }
+
+        .history-item-title {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .history-item-del {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        .history-item:hover .history-item-del { display: block; }
+        .history-item-del:hover { color: #f87171; }
+
+        /* ── Sidebar bottom ── */
+        .sidebar-bottom {
+            flex-shrink: 0;
+            border-top: 1px solid var(--border);
+            padding: 8px 6px;
+        }
+
+        .settings-btn {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            border-radius: 8px;
+            padding: 9px 10px;
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.12s;
+            text-align: left;
+        }
+        .settings-btn:hover { background: var(--hover); }
+        .settings-btn svg { color: var(--muted); flex-shrink: 0; }
+
+        /* ── Settings modal ── */
+        .settings-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+        .settings-overlay.open { display: flex; }
+
+        .settings-modal {
+            background: var(--main-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 0;
+            width: 440px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 16px 48px rgba(0,0,0,0.15);
+            animation: modal-in 0.18s ease;
+        }
+        @keyframes modal-in {
+            from { transform: scale(0.95); opacity: 0; }
+            to   { transform: scale(1);    opacity: 1; }
+        }
+
+        .settings-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 20px 14px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            background: var(--main-bg);
+            z-index: 1;
+        }
+        .settings-modal-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 6px;
+            line-height: 1;
+        }
+        .modal-close:hover { background: var(--hover); color: var(--text); }
+
+        .settings-modal-body { padding: 16px 20px 0; }
+
+        .settings-modal-footer {
+            padding: 14px 20px 18px;
+            display: flex;
+            justify-content: flex-end;
+            border-top: 1px solid var(--border);
+            margin-top: 16px;
+            position: sticky;
+            bottom: 0;
+            background: var(--main-bg);
+        }
+
+        .btn-save {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .btn-save:hover { background: var(--accent-hover); }
+
+        .modal-section { margin-bottom: 20px; }
+        .modal-section:last-child { margin-bottom: 0; }
+
+        .modal-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .modal-field { margin-bottom: 10px; }
+        .modal-field:last-child { margin-bottom: 0; }
+        .modal-field label {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+        .modal-field input,
+        .modal-field select {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid transparent;
+            color: var(--text);
+            border-radius: 8px;
+            padding: 8px 11px;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+        .modal-field input:focus,
+        .modal-field select:focus { border-color: var(--accent); }
+        .modal-field select option { background: #1e1e1e; }
+        .modal-field input[type="password"] { font-family: monospace; }
+
+        .modal-key-wrap { position: relative; }
+        .modal-key-wrap input { padding-right: 34px; }
+        .modal-key-eye {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--muted);
+            font-size: 14px;
+        }
+        .modal-key-eye:hover { color: var(--text); }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #aaa; }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+    <div class="sidebar-top">
+        <div class="brand">
+            <div class="brand-dot">G</div>
+            Gonka
+        </div>
+        <button class="new-chat-btn" id="newChatBtn" title="New chat">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12h14"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Chat history -->
+    <div class="history-list" id="historyList"></div>
+
+    <!-- Bottom settings button -->
+    <div class="sidebar-bottom">
+        <button class="settings-btn" id="settingsBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            Settings
+        </button>
+    </div>
+</aside>
+
+<!-- Settings modal -->
+<div class="settings-overlay" id="settingsOverlay">
+    <div class="settings-modal" id="settingsModal">
+        <div class="settings-modal-header">
+            <h3>Settings</h3>
+            <button class="modal-close" id="settingsClose">&#10005;</button>
+        </div>
+        <div class="settings-modal-body">
+
+            <div class="modal-section">
+                <div class="modal-section-title">Wallet</div>
+                <div class="modal-field">
+                    <button class="wallet-btn" id="keplrBtn">
+                        <div class="wallet-led" id="walletLed"></div>
+                        <span id="walletAddr">Connect Keplr</span>
+                    </button>
+                </div>
+                <div class="modal-field">
+                    <label>Address</label>
+                    <input type="text" id="addressInput" placeholder="gonka1... (auto-filled by Keplr)" autocomplete="off" spellcheck="false" />
+                </div>
+            </div>
+
+            <div class="modal-section">
+                <div class="modal-section-title">Private Key</div>
+                <div class="modal-field">
+                    <label>Hex (64 chars, no 0x)</label>
+                    <div class="modal-key-wrap">
+                        <input type="password" id="privkeyInput" placeholder="64-char hex" autocomplete="off" spellcheck="false" />
+                        <span class="modal-key-eye" id="keyEye">&#128065;</span>
+                    </div>
+                </div>
+                <div class="modal-field">
+                    <div class="storage-row">
+                        <div class="storage-opt" id="optNone">Don't save</div>
+                        <div class="storage-opt" id="optSession">Session</div>
+                        <div class="storage-opt active" id="optLocal">Remember</div>
+                        <button class="key-clear" id="keyClear" title="Forget key">&#10005;</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-section">
+                <div class="modal-section-title">Model</div>
+                <div class="modal-field">
+                    <label>Model</label>
+                    <select id="modelInput">
+                        <option value="Qwen/Qwen3-235B-A22B-Instruct-2507-FP8">Qwen/Qwen3-235B-A22B-Instruct-2507-FP8</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="modal-section">
+                <div class="modal-section-title">Node</div>
+                <div class="modal-field">
+                    <label>API Node</label>
+                    <select id="nodeSelect">
+                        <option value="http://node1.gonka.ai:8000">node1.gonka.ai</option>
+                        <option value="http://node2.gonka.ai:8000" selected>node2.gonka.ai</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                </div>
+                <div class="modal-field" id="customNodeField" style="display:none">
+                    <label>Custom URL</label>
+                    <input type="text" id="customNodeInput" placeholder="http://..." />
+                </div>
+                <div class="modal-field">
+                    <label>Transfer Agent</label>
+                    <input type="text" id="taInput" placeholder="auto" autocomplete="off" spellcheck="false" />
+                </div>
+                <div class="modal-field">
+                    <label>CORS Proxy</label>
+                    <input type="text" id="proxyInput" value="http://localhost:8080" autocomplete="off" />
+                </div>
+                <div class="modal-field">
+                    <label>Max Tokens</label>
+                    <input type="number" id="maxTokensInput" value="512" min="1" max="8192" />
+                </div>
+            </div>
+
+        </div>
+        <div class="settings-modal-footer">
+            <button class="btn-save" id="settingsSave">Save</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- Main -->
+<div class="main">
+
+    <div class="messages" id="messages">
+        <div class="messages-inner" id="messagesInner">
+            <div class="empty-state" id="emptyState">
+                <div class="empty-logo">⚡</div>
+                <h2>Gonka Inference</h2>
+                <p>Decentralized AI inference on gonka-mainnet.<br>Open Settings to connect your wallet and start chatting.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="input-area">
+        <div class="input-wrap">
+            <textarea id="promptInput" placeholder="Message Gonka..." rows="1"></textarea>
+            <button class="send-btn" id="sendBtn" title="Send (Ctrl+Enter)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                </svg>
+            </button>
+        </div>
+        <div class="input-footer">
+            <span>Ctrl+Enter to send</span>
+            <span class="stat-pill" id="statPill">0 requests</span>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import { secp256k1 } from 'https://esm.sh/@noble/curves@1.6.0/secp256k1';
+import { sha256 }    from 'https://esm.sh/@noble/hashes@1.5.0/sha256';
+
+const $ = id => document.getElementById(id);
+
+// ── Crypto helpers ────────────────────────────────────────────────────────────
+
+function hexToBytes(hex) {
+    hex = hex.replace(/^0x/i, '');
+    if (hex.length % 2) hex = '0' + hex;
+    const b = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < hex.length; i += 2) b[i >> 1] = parseInt(hex.slice(i, i + 2), 16);
+    return b;
+}
+
+function bytesToHex(bytes) {
+    return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function buildSignature(bodyBytes, timestampNsStr, transferAddress, privkeyHex) {
+    const bodyHash = bytesToHex(sha256(bodyBytes));
+    const msg      = new TextEncoder().encode(bodyHash + timestampNsStr + transferAddress);
+    const msgHash  = sha256(msg);
+    const sig      = secp256k1.sign(msgHash, hexToBytes(privkeyHex), { lowS: true });
+    return btoa(String.fromCharCode(...sig.toCompactRawBytes()));
+}
+
+// ── Node / TA ─────────────────────────────────────────────────────────────────
+
+const NODE_TA = {
+    'http://node1.gonka.ai:8000': 'gonka1y2a9p56kv044327uycmqdexl7zs82fs5ryv5le',
+    'http://node2.gonka.ai:8000': 'gonka1dkl4mah5erqggvhqkpc8j3qs5tyuetgdy552cp',
+};
+
+function getNode() {
+    const v = $('nodeSelect').value;
+    return (v === 'custom' ? $('customNodeInput').value : v).trim().replace(/\/$/, '');
+}
+
+function getTA(node) {
+    return $('taInput').value.trim() || NODE_TA[node] || null;
+}
+
+$('nodeSelect').addEventListener('change', () => {
+    $('customNodeField').style.display = $('nodeSelect').value === 'custom' ? 'block' : 'none';
+    const ta = NODE_TA[getNode()] || '';
+    if (!$('taInput').value.trim()) $('taInput').placeholder = ta || 'enter manually';
+});
+$('taInput').placeholder = NODE_TA[getNode()] || 'enter manually';
+
+// ── Settings modal ────────────────────────────────────────────────────────────
+
+$('settingsBtn').addEventListener('click', () => {
+    $('settingsOverlay').classList.add('open');
+});
+function closeSettings() { $('settingsOverlay').classList.remove('open'); }
+
+$('settingsClose').addEventListener('click', closeSettings);
+$('settingsSave').addEventListener('click', closeSettings);
+$('settingsOverlay').addEventListener('click', e => {
+    if (e.target === $('settingsOverlay')) closeSettings();
+});
+
+
+// ── Inference ─────────────────────────────────────────────────────────────────
+
+async function sendInference(prompt) {
+    const address   = $('addressInput').value.trim();
+    const privHex   = $('privkeyInput').value.trim().replace(/^0x/i, '');
+    const model     = $('modelInput').value.trim();
+    const maxTokens = parseInt($('maxTokensInput').value) || 512;
+    const node      = getNode();
+    const ta        = getTA(node);
+    const proxy     = $('proxyInput').value.trim().replace(/\/$/, '');
+
+    if (!address)  throw new Error('Enter your gonka1... address (or connect Keplr).');
+    if (!privHex)  throw new Error('Enter your private key in the sidebar.');
+    if (privHex.length !== 64 || !/^[0-9a-f]+$/i.test(privHex))
+                   throw new Error('Private key must be exactly 64 hex characters.');
+    if (!ta)       throw new Error('Transfer Agent not found — enter it manually.');
+
+    const body      = { model, messages: [{ role: 'user', content: prompt }], max_tokens: maxTokens };
+    const bodyBytes = new TextEncoder().encode(JSON.stringify(body));
+    const tsNs      = (BigInt(Date.now()) * 1_000_000n).toString();
+    const sig       = buildSignature(bodyBytes, tsNs, ta, privHex);
+
+    const headers = {
+        'Content-Type':        'application/json',
+        'Authorization':       sig,
+        'X-Timestamp':         tsNs,
+        'X-Requester-Address': address,
+        'X-Transfer-Address':  ta,
+    };
+
+    let endpoint;
+    if (proxy) {
+        endpoint = `${proxy}/v1/chat/completions`;
+        headers['X-Target-Node'] = node;
+    } else {
+        endpoint = `${node}/v1/chat/completions`;
+    }
+
+    const resp = await fetch(endpoint, { method: 'POST', headers, body: bodyBytes });
+    if (!resp.ok) {
+        const txt = await resp.text().catch(() => '');
+        throw new Error(`HTTP ${resp.status}: ${txt.slice(0, 300)}`);
+    }
+    return resp.json();
+}
+
+// ── UI helpers ────────────────────────────────────────────────────────────────
+
+function escapeHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function toast(msg, type = '', duration = 4000) {
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), duration);
+}
+
+// ── Chat history ──────────────────────────────────────────────────────────────
+
+let conversations = JSON.parse(localStorage.getItem('gonka_convs') || '[]');
+let currentId     = null;
+
+function saveConvs() {
+    localStorage.setItem('gonka_convs', JSON.stringify(conversations));
+}
+
+function renderHistory() {
+    const list = $('historyList');
+    list.innerHTML = '';
+
+    if (!conversations.length) {
+        list.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:12px 14px">No conversations yet</div>';
+        return;
+    }
+
+    const today = new Date(); today.setHours(0,0,0,0);
+    const week  = new Date(today); week.setDate(week.getDate() - 7);
+
+    let lastSection = '';
+    conversations.slice().reverse().forEach(conv => {
+        const d = new Date(conv.ts);
+        d.setHours(0,0,0,0);
+        const section = d >= today ? 'Today' : d >= week ? 'Previous 7 days' : 'Older';
+
+        if (section !== lastSection) {
+            const lbl = document.createElement('div');
+            lbl.className = 'history-section-label';
+            lbl.textContent = section;
+            list.appendChild(lbl);
+            lastSection = section;
+        }
+
+        const item = document.createElement('div');
+        item.className = 'history-item' + (conv.id === currentId ? ' active' : '');
+        item.dataset.id = conv.id;
+        item.innerHTML = `
+            <span class="history-item-title">${escapeHtml(conv.title)}</span>
+            <button class="history-item-del" title="Delete">&#10005;</button>`;
+
+        item.addEventListener('click', e => {
+            if (e.target.classList.contains('history-item-del')) {
+                conversations = conversations.filter(c => c.id !== conv.id);
+                saveConvs();
+                if (currentId === conv.id) startNewChat();
+                else renderHistory();
+                return;
+            }
+            loadConversation(conv.id);
+        });
+
+        list.appendChild(item);
+    });
+}
+
+function loadConversation(id) {
+    const conv = conversations.find(c => c.id === id);
+    if (!conv) return;
+    currentId = id;
+
+    $('messagesInner').innerHTML = '';
+    conv.messages.forEach(m => {
+        if (m.role === 'user')      appendRow('user', escapeHtml(m.content));
+        else if (m.role === 'assistant') appendRow('assistant', escapeHtml(m.content), m.meta || '');
+    });
+
+    renderHistory();
+}
+
+function startNewChat() {
+    currentId = null;
+    $('messagesInner').innerHTML = EMPTY_HTML;
+    bindExampleCards();
+    renderHistory();
+}
+
+const EMPTY_HTML = `
+    <div class="empty-state" id="emptyState">
+        <div class="empty-logo">&#9889;</div>
+        <h2>Gonka Inference</h2>
+        <p>Decentralized AI inference on gonka-mainnet.<br>Open Settings to connect your wallet and start chatting.</p>
+    </div>`;
+
+function bindExampleCards() {}
+
+function removeEmpty() { $('emptyState')?.remove(); }
+
+function appendRow(role, html, meta = '') {
+    removeEmpty();
+    const row = document.createElement('div');
+    row.className = `msg-row ${role}`;
+    if (role === 'user') {
+        row.innerHTML = `<div class="msg-bubble">${html}</div>`;
+    } else if (role === 'assistant') {
+        row.innerHTML = `
+            <div class="msg-avatar">G</div>
+            <div>
+                <div class="msg-content">${html}</div>
+                ${meta ? `<div class="msg-meta">${meta}</div>` : ''}
+            </div>`;
+    } else {
+        row.innerHTML = `<div class="msg-bubble">${html}</div>`;
+    }
+    $('messagesInner').appendChild(row);
+    row.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    return row;
+}
+
+function appendTyping() {
+    removeEmpty();
+    const row = document.createElement('div');
+    row.className = 'msg-row assistant';
+    row.innerHTML = `<div class="msg-avatar">G</div>
+        <div class="typing-dots"><span></span><span></span><span></span></div>`;
+    $('messagesInner').appendChild(row);
+    row.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    return row;
+}
+
+// ── Send ─────────────────────────────────────────────────────────────────────
+
+async function handleSend(promptOverride) {
+    const prompt = promptOverride || $('promptInput').value.trim();
+    if (!prompt) return;
+
+    $('sendBtn').disabled         = true;
+    $('promptInput').value        = '';
+    $('promptInput').style.height = 'auto';
+
+    // Create conversation on first message
+    if (!currentId) {
+        currentId = Date.now().toString(36) + Math.random().toString(36).slice(2);
+        conversations.push({ id: currentId, title: prompt.slice(0, 50), ts: Date.now(), messages: [] });
+        saveConvs();
+        renderHistory();
+    }
+
+    const conv = conversations.find(c => c.id === currentId);
+    conv.messages.push({ role: 'user', content: prompt });
+    saveConvs();
+
+    appendRow('user', escapeHtml(prompt));
+    const typingRow = appendTyping();
+
+    try {
+        const result = await sendInference(prompt);
+        typingRow.remove();
+
+        const answer = result.choices?.[0]?.message?.content ?? JSON.stringify(result, null, 2);
+        const id     = result.id ?? '?';
+        const meta   = `ID: ${id}`;
+
+        conv.messages.push({ role: 'assistant', content: answer, meta });
+        saveConvs();
+
+        appendRow('assistant', escapeHtml(answer), meta);
+
+    } catch (err) {
+        typingRow.remove();
+        const isCors = err.message.includes('Failed to fetch')
+                    || err.message.includes('NetworkError')
+                    || err.message.includes('Load failed');
+        const display = isCors
+            ? `CORS error — run the proxy:\n  node proxy.js\n\nThen set CORS Proxy (in Settings) to: http://localhost:8080`
+            : err.message;
+        appendRow('error', escapeHtml(display));
+        toast(err.message.slice(0, 100), 'error');
+    }
+
+    $('sendBtn').disabled = false;
+    $('promptInput').focus();
+}
+
+$('sendBtn').addEventListener('click', () => handleSend());
+$('promptInput').addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); handleSend(); }
+});
+$('promptInput').addEventListener('input', function () {
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+});
+
+$('newChatBtn').addEventListener('click', startNewChat);
+bindExampleCards();
+renderHistory();
+
+// ── Private key eye ───────────────────────────────────────────────────────────
+
+$('keyEye').addEventListener('click', () => {
+    const inp = $('privkeyInput');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+});
+
+// ── Key storage (none / session / local) ──────────────────────────────────────
+
+let storageMode = localStorage.getItem('gonka_storage_mode') || 'local';
+
+function setMode(mode) {
+    storageMode = mode;
+    localStorage.setItem('gonka_storage_mode', mode);
+    ['None','Session','Local'].forEach(m => {
+        $('opt' + m).classList.toggle('active', mode === m.toLowerCase());
+    });
+}
+
+$('optNone').addEventListener('click',    () => setMode('none'));
+$('optSession').addEventListener('click', () => setMode('session'));
+$('optLocal').addEventListener('click',   () => setMode('local'));
+setMode(storageMode);
+
+function persistKey(val) {
+    sessionStorage.removeItem('gonka_privkey');
+    localStorage.removeItem('gonka_privkey');
+    if (storageMode === 'session') sessionStorage.setItem('gonka_privkey', val);
+    if (storageMode === 'local')   localStorage.setItem('gonka_privkey', val);
+}
+
+$('privkeyInput').addEventListener('input', () => persistKey($('privkeyInput').value));
+
+$('keyClear').addEventListener('click', () => {
+    $('privkeyInput').value = '';
+    sessionStorage.removeItem('gonka_privkey');
+    localStorage.removeItem('gonka_privkey');
+});
+
+// Load saved key on startup
+const savedKey = localStorage.getItem('gonka_privkey') || sessionStorage.getItem('gonka_privkey');
+if (savedKey) $('privkeyInput').value = savedKey;
+
+// Address
+const savedAddr = localStorage.getItem('gonka_addr') || sessionStorage.getItem('gonka_addr');
+if (savedAddr) $('addressInput').value = savedAddr;
+
+$('addressInput').addEventListener('input', () => {
+    localStorage.setItem('gonka_addr', $('addressInput').value);
+});
+
+// ── Keplr ─────────────────────────────────────────────────────────────────────
+
+const GONKA_CHAIN = {
+    chainId: 'gonka-mainnet', chainName: 'Gonka',
+    rpc: 'http://node1.gonka.ai:26657',
+    rest: 'http://node1.gonka.ai:8000/chain-api',
+    bip44: { coinType: 118 },
+    bech32Config: {
+        bech32PrefixAccAddr: 'gonka', bech32PrefixAccPub: 'gonkapub',
+        bech32PrefixValAddr: 'gonkavaloper', bech32PrefixValPub: 'gonkavaloperpub',
+        bech32PrefixConsAddr: 'gonkavalcons', bech32PrefixConsPub: 'gonkavalconspub',
+    },
+    currencies:     [{ coinDenom: 'GNK', coinMinimalDenom: 'ngonka', coinDecimals: 9 }],
+    feeCurrencies:  [{ coinDenom: 'GNK', coinMinimalDenom: 'ngonka', coinDecimals: 9,
+                       gasPriceStep: { low: 0.001, average: 0.01, high: 0.1 } }],
+    stakeCurrency:   { coinDenom: 'GNK', coinMinimalDenom: 'ngonka', coinDecimals: 9 },
+};
+
+$('keplrBtn').addEventListener('click', async () => {
+    if (!window.keplr) {
+        toast('Keplr not found — install the browser extension.', 'error', 5000);
+        return;
+    }
+    try {
+        try { await window.keplr.experimentalSuggestChain(GONKA_CHAIN); } catch {}
+        await window.keplr.enable('gonka-mainnet');
+        const key  = await window.keplr.getKey('gonka-mainnet');
+        const addr = key.bech32Address;
+
+        $('walletLed').classList.add('on');
+        $('walletAddr').textContent = 'Keplr: Connected';
+        $('keplrBtn').classList.add('connected');
+        $('addressInput').value = addr;
+        localStorage.setItem('gonka_addr', addr);
+        toast(`Connected: ${addr.slice(0,20)}…`, 'success');
+    } catch (err) {
+        toast(`Keplr: ${err.message}`, 'error');
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,19 +1,21 @@
-# Gonka Inference Scripts
+# Gonka Inference Examples
 
-Two scripts for sending inference requests to the [Gonka](https://gonka.ai) network.
+Tools for sending inference requests to the [Gonka](https://gonka.ai) network.
 
 ## Quick Start
 
-Already have a `privkey` and a `gonka1...` address? Go straight to:
+Already have a `privkey` and a `gonka1...` address? Pick your interface:
 
+| | inference-web | inference-raw | inference-openai |
+|---|---|---|---|
+| Interface | Browser UI | Python CLI | Python CLI |
+| Dependencies | Node.js (proxy only) | `requests`, `ecdsa` | `gonka-openai` |
+| Signing | in-browser (no server) | manual, visible | automatic in SDK |
+| Use case | interactive chat | debugging, exploration | app integration |
+
+- **[inference-web/](./inference-web/)** — browser-based chat UI with Keplr wallet support
 - **[inference-raw/](./inference-raw/)** — direct HTTP requests, no SDK (`requests`, `ecdsa`)
 - **[inference-openai/](./inference-openai/)** — via `gonka-openai` SDK, OpenAI-compatible API
-
-| | inference-raw | inference-openai |
-|---|---|---|
-| Dependencies | `requests`, `ecdsa` | `gonka-openai` |
-| Signing | manual (full algorithm visible) | automatic inside SDK |
-| Use case | debugging, protocol exploration | app integration |
 
 ---
 
